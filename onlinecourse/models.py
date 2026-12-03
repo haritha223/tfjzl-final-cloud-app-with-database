@@ -127,11 +127,21 @@ class Question(models.Model):
         Course,
         on_delete=models.CASCADE
     )
-    content = models.CharField(max_length=2000)
+    question_text = models.CharField(max_length=2000)
     grade = models.IntegerField(default=1)
 
+    def is_get_score(self, selected_ids):
+        correct_ids = set(
+            self.choice_set.filter(
+                is_correct=True
+            ).values_list('id', flat=True)
+        )
+        selected_ids = set(int(choice_id) for choice_id in selected_ids)
+
+        return correct_ids == selected_ids
+
     def __str__(self):
-        return self.content
+        return self.question_text
 
 
 # Choice model
@@ -140,11 +150,11 @@ class Choice(models.Model):
         Question,
         on_delete=models.CASCADE
     )
-    content = models.CharField(max_length=2000)
+    choice_text = models.CharField(max_length=2000)
     is_correct = models.BooleanField(default=False)
 
     def __str__(self):
-        return self.content
+        return self.choice_text
 
 
 # Submission model
